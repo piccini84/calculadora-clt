@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora CLT - Salário e Benefícios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        input[type="number"]::placeholder {
+            color: #64748b;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #3b82f6;
+        }
+
+        .summary-value.negative {
+            color: #ef4444;
+        }
+
+        .summary-value.positive {
+            color: #10b981;
+        }
+
+        .total-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .total-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .total-liquido {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2rem;
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 20px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            color: #64748b;
+            margin-left: 5px;
+        }
+
+        .scroll-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scroll-container::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 4px;
+        }
+
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 4px;
+        }
+
+        .scroll-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.7);
+        }
+
+        .percentage-info {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💼 Calculadora CLT</h1>
+            <p class="subtitle">Calcule salário, benefícios e descontos de forma simples e rápida</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Coluna Esquerda: Salário e Benefícios -->
+            <div>
+                <!-- Salário Base -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Salário Base
+                    </h2>
+                    <div class="input-group">
+                        <label for="salarioBase">Proposta Inicial (R$)</label>
+                        <input type="number" id="salarioBase" placeholder="0,00" step="0.01" min="0">
+                    </div>
+                </div>
+
+                <!-- Benefícios -->
+                <div class="card" style="margin-top: 30px;">
+                    <h2 class="card-title">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Benefícios
+                    </h2>
+                    <div class="scroll-container">
+                        <div class="benefits-grid">
+                            <div class="input-group">
+                                <label for="valeRefeicao">Vale Refeição</label>
+                                <input type="number" value="750" id="valeRefeicao" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="valeTransporte">Vale Transporte</label>
+                                <input type="number" id="valeTransporte" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="planoSaude">Plano de Saúde</label>
+                                <input type="number" value="600" id="planoSaude" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="convOdonto">Convênio Odontológico</label>
+                                <input type="number" id="convOdonto" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="ppr">PPR (100%)</label>
+                                <input type="number" id="ppr" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="internet">Internet</label>
+                                <input type="number" id="internet" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="aniversario">Aniversário</label>
+                                <input type="number" id="aniversario" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="quinquenio">Quinquênio</label>
+                                <input type="number" id="quinquenio" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="auxEducacao">Auxílio Educação</label>
+                                <input type="number" id="auxEducacao" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="auxCreche">Auxílio Creche</label>
+                                <input type="number" id="auxCreche" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="materialEscolar">Material Escolar</label>
+                                <input type="number" id="materialEscolar" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="auxFarmacia">Auxílio Farmácia</label>
+                                <input type="number" id="auxFarmacia" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="seguroVida">Seguro de Vida</label>
+                                <input type="number" id="seguroVida" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="auxCegonha">Auxílio Cegonha</label>
+                                <input type="number" id="auxCegonha" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="auxDeficiencia">Auxílio Filhos com Deficiência</label>
+                                <input type="number" id="auxDeficiencia" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="telemedicina">Telemedicina</label>
+                                <input type="number" id="telemedicina" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="uniformes">Uniformes</label>
+                                <input type="number" id="uniformes" placeholder="0,00" step="0.01" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-calculate" onclick="calcular()">Calcular</button>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Resumo -->
+            <div>
+                <div class="card summary-card">
+                    <h2 class="card-title">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        Resumo da Remuneração
+                    </h2>
+
+                    <div class="summary-item">
+                        <span class="summary-label">Salário Base</span>
+                        <span class="summary-value" id="resumoSalario">R$ 0,00</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="summary-label">Férias Remuneradas (30 dias) <span class="info-badge">Mensal</span></span>
+                        <span class="summary-value" id="resumoFerias">R$ 0,00</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="summary-label">13º Salário <span class="info-badge">Mensal</span></span>
+                        <span class="summary-value" id="resumo13">R$ 0,00</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="summary-label">FGTS (8%) <span class="info-badge">Mensal</span></span>
+                        <span class="summary-value" id="resumoFGTS">R$ 0,00</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="summary-label">Total de Benefícios</span>
+                        <span class="summary-value positive" id="resumoBeneficios">R$ 0,00</span>
+                    </div>
+
+                    <div class="total-section">
+                        <div class="summary-item">
+                            <span class="summary-label" style="font-weight: 700;">Total Bruto</span>
+                            <span class="summary-value" id="resumoBruto">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid rgba(239, 68, 68, 0.3);">
+                        <h3 style="color: #ef4444; margin-bottom: 15px; font-size: 1.2rem;">Descontos</h3>
+                        
+                        <div class="summary-item">
+                            <span class="summary-label">INSS</span>
+                            <span class="summary-value negative" id="resumoINSS">R$ 0,00</span>
+                        </div>
+                        <div class="percentage-info" id="inssPercentage">Alíquota: 0%</div>
+
+                        <div class="summary-item" style="margin-top: 15px;">
+                            <span class="summary-label">Imposto de Renda</span>
+                            <span class="summary-value negative" id="resumoIR">R$ 0,00</span>
+                        </div>
+                        <div class="percentage-info" id="irPercentage">Alíquota: 0%</div>
+
+                        <div class="summary-item" style="margin-top: 15px;">
+                            <span class="summary-label" style="font-weight: 700;">Total de Descontos</span>
+                            <span class="summary-value negative" id="resumoDescontos">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="total-section" style="background: rgba(16, 185, 129, 0.1); padding: 20px; border-radius: 12px; margin-top: 20px;">
+                        <div class="total-item">
+                            <span class="summary-label" style="font-size: 1.3rem;">Salário Líquido (Você Recebe)</span>
+                            <span class="total-liquido" id="resumoLiquido">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(valor);
+        }
+
+        function calcularINSS(salario) {
+            // Tabela INSS 2024 (progressiva)
+            let inss = 0;
+            let aliquota = 0;
+            
+            if (salario <= 1412.00) {
+                inss = salario * 0.075;
+                aliquota = 7.5;
+            } else if (salario <= 2666.68) {
+                inss = (1412.00 * 0.075) + ((salario - 1412.00) * 0.09);
+                aliquota = 9;
+            } else if (salario <= 4000.03) {
+                inss = (1412.00 * 0.075) + ((2666.68 - 1412.00) * 0.09) + ((salario - 2666.68) * 0.12);
+                aliquota = 12;
+            } else if (salario <= 7786.02) {
+                inss = (1412.00 * 0.075) + ((2666.68 - 1412.00) * 0.09) + ((4000.03 - 2666.68) * 0.12) + ((salario - 4000.03) * 0.14);
+                aliquota = 14;
+            } else {
+                inss = (1412.00 * 0.075) + ((2666.68 - 1412.00) * 0.09) + ((4000.03 - 2666.68) * 0.12) + ((7786.02 - 4000.03) * 0.14);
+                aliquota = 14;
+            }
+            
+            return { valor: inss, aliquota: aliquota };
+        }
+
+        function calcularIR(salario, inss) {
+            // Base de cálculo (salário - INSS)
+            const baseCalculo = salario - inss;
+            
+            // Tabela IR 2024 (progressiva)
+            let ir = 0;
+            let aliquota = 0;
+            const deducaoPorDependente = 189.59;
+            const dependentes = 0; // Pode ser parametrizado
+            
+            const baseIR = baseCalculo - (dependentes * deducaoPorDependente);
+            
+            if (baseIR <= 2259.20) {
+                ir = 0;
+                aliquota = 0;
+            } else if (baseIR <= 2826.65) {
+                ir = (baseIR * 0.075) - 169.44;
+                aliquota = 7.5;
+            } else if (baseIR <= 3751.05) {
+                ir = (baseIR * 0.15) - 381.44;
+                aliquota = 15;
+            } else if (baseIR <= 4664.68) {
+                ir = (baseIR * 0.225) - 662.77;
+                aliquota = 22.5;
+            } else {
+                ir = (baseIR * 0.275) - 896.00;
+                aliquota = 27.5;
+            }
+            
+            return { valor: Math.max(ir, 0), aliquota: aliquota };
+        }
+
+        function calcular() {
+            // Pegar valores
+            const salarioBase = parseFloat(document.getElementById('salarioBase').value) || 0;
+            
+            // Benefícios
+            const valeRefeicao = parseFloat(document.getElementById('valeRefeicao').value) || 0;
+            const valeTransporte = parseFloat(document.getElementById('valeTransporte').value) || 0;
+            const planoSaude = parseFloat(document.getElementById('planoSaude').value) || 0;
+            const convOdonto = parseFloat(document.getElementById('convOdonto').value) || 0;
+            const ppr = parseFloat(document.getElementById('ppr').value) || 0;
+            const internet = parseFloat(document.getElementById('internet').value) || 0;
+            const aniversario = parseFloat(document.getElementById('aniversario').value) || 0;
+            const quinquenio = parseFloat(document.getElementById('quinquenio').value) || 0;
+            const auxEducacao = parseFloat(document.getElementById('auxEducacao').value) || 0;
+            const auxCreche = parseFloat(document.getElementById('auxCreche').value) || 0;
+            const materialEscolar = parseFloat(document.getElementById('materialEscolar').value) || 0;
+            const auxFarmacia = parseFloat(document.getElementById('auxFarmacia').value) || 0;
+            const seguroVida = parseFloat(document.getElementById('seguroVida').value) || 0;
+            const auxCegonha = parseFloat(document.getElementById('auxCegonha').value) || 0;
+            const auxDeficiencia = parseFloat(document.getElementById('auxDeficiencia').value) || 0;
+            const telemedicina = parseFloat(document.getElementById('telemedicina').value) || 0;
+            const uniformes = parseFloat(document.getElementById('uniformes').value) || 0;
+
+            // Cálculos proporcionais mensais
+            const ferias = salarioBase / 12; // 1/12 do salário
+            const decimoTerceiro = salarioBase / 12; // 1/12 do salário
+            const fgts = salarioBase * 0.08; // 8% do salário
+			
+
+            // Total de benefícios
+            const totalBeneficios = valeRefeicao + valeTransporte + planoSaude + convOdonto + 
+                                   (ppr / 12) + internet + (aniversario / 12) + quinquenio + auxEducacao + 
+                                   auxCreche + materialEscolar + auxFarmacia + seguroVida + 
+                                   auxCegonha + auxDeficiencia + telemedicina + uniformes;
+
+            // Total bruto (custo para empresa)
+            const totalBruto = salarioBase + ferias + decimoTerceiro + fgts + totalBeneficios;
+
+            // Cálculo dos descontos
+            const inssCalc = calcularINSS(salarioBase);
+            const irCalc = calcularIR(salarioBase, inssCalc.valor);
+            
+            const totalDescontos = inssCalc.valor + irCalc.valor;
+            
+            // Salário líquido (o que o funcionário recebe)
+            // Nota: alguns benefícios não entram no bolso (como FGTS, plano de saúde pago pela empresa)
+            // Aqui consideramos o salário base + benefícios que vão para o bolso - descontos
+            const beneficiosNoBolso = valeRefeicao + valeTransporte + internet + aniversario + 
+                                     quinquenio + auxEducacao + auxCreche + materialEscolar + 
+                                     auxFarmacia + auxCegonha + auxDeficiencia + ppr;
+            
+            const salarioLiquido = salarioBase - totalDescontos;
+
+            // Atualizar resumo
+            document.getElementById('resumoSalario').textContent = formatarMoeda(salarioBase);
+            document.getElementById('resumoFerias').textContent = formatarMoeda(ferias);
+            document.getElementById('resumo13').textContent = formatarMoeda(decimoTerceiro);
+            document.getElementById('resumoFGTS').textContent = formatarMoeda(fgts);
+            document.getElementById('resumoBeneficios').textContent = formatarMoeda(totalBeneficios);
+            document.getElementById('resumoBruto').textContent = formatarMoeda(totalBruto);
+            
+            document.getElementById('resumoINSS').textContent = formatarMoeda(inssCalc.valor);
+            document.getElementById('inssPercentage').textContent = `Alíquota: ${inssCalc.aliquota.toFixed(1)}%`;
+            
+            document.getElementById('resumoIR').textContent = formatarMoeda(irCalc.valor);
+            document.getElementById('irPercentage').textContent = `Alíquota: ${irCalc.aliquota.toFixed(1)}%`;
+            
+            document.getElementById('resumoDescontos').textContent = formatarMoeda(totalDescontos);
+            document.getElementById('resumoLiquido').textContent = formatarMoeda(salarioLiquido);
+        }
+
+        // Calcular automaticamente quando digitar
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', calcular);
+        });
+
+        // Calcular ao carregar a página
+        window.addEventListener('load', calcular);
+    </script>
+</body>
+</html>
